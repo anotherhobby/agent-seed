@@ -1,10 +1,3 @@
-GOAL: I want to create a pattern for a project-based AI knowledge base. It uses this CLAUDE file as an entry point and very short and effecient intruction set and pointer system to the rest fo the knowlede base. My desired outcome from this project will be a single reusable CLAUDE.md file that can be dropped into any project that will effectively drive you to maintain the KB following this pattern. This file can also be very clever, such that it self cleans up any setup instructions so the project fell "set up this way from the start" and not reminents of a seed packet. The KB should include a system to separate author files from agent files, and the agent needs to know that the autor files are not to be mutated in any way by the agent and are for reference only. This creates a clear line between the human and the agent so we can work effectively.
-
-I'd like your help proposing ideas or suggesting changes that make Claude and other agents most effective, but that still meet the spirit of what I'm saying.
-
-Below this line is yours and ours to work with to shape this pattern.
----------------------------------------------------------------------
-
 # Project AI Knowledge Base Seed
 
 This file is the entry point for project-local AI context. Treat it as a compact router, not as the whole knowledge base. Its job is to help an agent quickly find, maintain, and respect the project's durable context without forcing every detail into the prompt.
@@ -48,7 +41,7 @@ Use this structure:
 
 Human-authored files live under `.claude/kb/author/`.
 
-- These files are source material from the project owner.
+- These files are source material from project maintainers.
 - Agents may read and summarize them.
 - Agents must not edit, rewrite, reorganize, or delete them unless explicitly instructed by the user.
 - If an agent notices a likely correction or improvement, record a suggestion in `.claude/kb/agent/open-questions.md` or mention it to the user.
@@ -119,7 +112,7 @@ Read only what is relevant. If the task is narrow, one or two files should usual
 ```markdown
 # Human-authored Reference
 
-Files in this folder are written by the project owner. Agents may read them, but must not edit them unless the user explicitly asks for a change to these files. Additional human-authored files can be added to `.claude/kb/author/`, and agents will index and respect them.
+Files in this folder are written by project maintainers. Agents may read them, but must not edit them unless the user explicitly asks for a change to these files. Additional human-authored files can be added to `.claude/kb/author/`, and agents will index and respect them.
 
 ```
 
@@ -210,6 +203,10 @@ Avoid KB updates for:
 - Details that belong in source code, tests, or public documentation instead.
 - Personal interaction preferences unless the user explicitly says they are project or team policy.
 
+When preserving a correction, translate it into an action-oriented project rule with rationale or evidence. Prefer "Do not use X for Y because Z" over "The user dislikes X."
+
+If an agent-maintained note appears to describe team policy, record it as a proposal in `.claude/kb/agent/open-questions.md`. Do not move it into `.claude/kb/author/` unless a human maintainer explicitly writes or approves it.
+
 When information changes, update the existing note instead of adding a contradictory new note. If uncertainty matters, preserve it explicitly.
 
 When touching `working-notes.md`, remove stale task notes that no longer help future work.
@@ -223,7 +220,7 @@ This seed may be dropped into a project before the KB exists and has two states:
 
 After the KB has been bootstrapped and the user is satisfied with the structure, simplify this file so it feels native to the project:
 
-1. Keep the `Agent Start Protocol`, `Ownership Rules`, and current KB pointers.
+1. Keep the `Agent Start Protocol`, `Ownership Rules`, `Authority Order`, `Maintenance Rules`, `Working Style`, and current KB pointers.
 2. Remove the long `Bootstrap Procedure` starter templates.
 3. Replace them with a short note that the KB has already been initialized.
 

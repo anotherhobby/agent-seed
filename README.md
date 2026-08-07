@@ -9,7 +9,7 @@ Agent-maintained project context can be very useful, but retraining every new se
 - human-maintained guidance lives in `.claude/kb/author/`
 - agent-maintained working context lives in `.claude/kb/agent/`
 - the shared index keeps the KB easy to navigate
-- the seed can later be cleaned up so the project feels initialized, not scaffolded
+- the agent is instructed to maintain the KB over the life of the project.
 
 ## How To Use
 

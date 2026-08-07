@@ -1,6 +1,6 @@
 # Existing Project KB Intake Prompt
 
-Use this prompt only after the project AI knowledge base seed has initialized `.claude/kb/` and the user has explicitly agreed to build an initial KB from an existing repository.
+Use this prompt only after the project AI knowledge base setup runbook has created `.claude/CLAUDE.md` and `.claude/kb/`, and the user has explicitly agreed to build an initial KB from an existing repository.
 
 Do not treat this prompt as normal startup behavior. It is a deliberate intake pass for mature or already-active projects.
 
@@ -23,7 +23,7 @@ This is not a documentation rewrite and not a whole-codebase summary. Create a c
 
 ## Preflight
 
-1. Read `CLAUDE.md` or `.claude/CLAUDE.md`, whichever is the project's active seed entry point.
+1. Read `.claude/CLAUDE.md`.
 2. Read `.claude/kb/README.md`.
 3. Confirm the KB layout exists.
 4. Confirm the user has asked for this intake pass. If not, stop and ask before continuing.
@@ -120,11 +120,11 @@ Use `open-questions.md` for assumptions, uncertain ownership, unclear workflows,
 
 Use `working-notes.md` only for temporary intake notes. Prune it before finishing if the notes no longer help future agents.
 
-## Post-Bootstrap Handoff Guidance
+## Post-Setup Handoff Guidance
 
-This section is for the seed/bootstrap flow that decides whether to offer this prompt, not for an intake already approved by the user.
+This section is for the setup runbook that decides whether to offer this prompt, not for an intake already approved by the user.
 
-After laying down the KB structure, adding any optional intake prompt file, and completing seed cleanup, check whether the repository appears mature or recently scaffolded.
+After laying down the KB structure and `.claude/CLAUDE.md`, check whether the repository appears mature or recently scaffolded.
 
 Signals of an existing mature repo may include:
 

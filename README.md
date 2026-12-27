@@ -13,4 +13,4 @@ Agent-maintained project context can be very useful, but retraining every new se
 
 ## How To Use
 
-Tell your agent to run the KB setup runbook in this repo, and it will generate the [.claude](.claude) directory that's in this repo. From then forward, it'll manage memory in the way that [CLAUDE.md](.claude/CLAUDE.md) defines.
+Tell your agent to run the [KB setup runbook](ClaudeKB-setup.md) in your target repo. It first sets up [OpenSpec](https://github.com/Fission-AI/OpenSpec) with skills and the [code-aligned](https://github.com/anotherhobby/openspec-code-aligned-schema) schema, then generates the `.claude/` knowledge base. From then forward, it'll manage memory in the way that the generated `.claude/CLAUDE.md` defines.

@@ -2,7 +2,7 @@
 
 Use this runbook only when the user explicitly asks you to set up a project-local AI knowledge base in the current repository.
 
-This file is not the project instruction file. Its job is to create the project instruction file, create the KB layout, and then get out of the way.
+This file is not the project instruction file. Its job is to set up OpenSpec, create the project instruction file, create the KB layout, and then get out of the way.
 
 ## Goal
 
@@ -18,6 +18,58 @@ The setup should leave behind a normal project-local AI context, not a visible s
 - Keep generated files concise. Empty, well-labeled files are better than speculative content.
 - Do not run project build, test, deploy, format, migration, or cleanup commands as part of this setup unless the user explicitly asks.
 - Treat this runbook as temporary setup guidance. Do not copy this whole file into `.claude/CLAUDE.md`.
+
+## OpenSpec Setup
+
+Complete this section before creating any KB files.
+
+Install OpenSpec with skills, not slash commands, and make [code-aligned](https://github.com/anotherhobby/openspec-code-aligned-schema) the default schema.
+
+1. Check for existing setup. If `openspec/` already exists, do not re-run init. Do only the steps below that are missing, and ask before replacing a default schema other than `spec-driven`.
+2. Run `openspec --version`. This runbook needs OpenSpec 2.4 or later. If the CLI is missing or older, ask the user before installing or upgrading it. The standalone installer does not need Node.js:
+
+   ```sh
+   curl -fsSL https://openspec.dev/cli/install.sh | sh
+   ```
+
+3. Initialize from the repository root. OpenSpec 2.x installs only skills, and `--scope project` keeps them in this repository. Replace `claude` with a comma-separated list if the user wants other tools too.
+
+   ```sh
+   openspec init --tools claude --scope project
+   ```
+
+4. Add the schema. The folder must be named `code-aligned`:
+
+   ```sh
+   git submodule add https://github.com/anotherhobby/openspec-code-aligned-schema.git openspec/schemas/code-aligned
+   ```
+
+5. In `openspec/config.yaml`, change the top-level `schema:` value to `code-aligned`. Leave the rest of the file as it is:
+
+   ```yaml
+   schema: code-aligned
+   ```
+
+   Do not edit the schema to fit this project. Put project-specific alignment checks under `rules:` in the same file, so the submodule can still take updates:
+
+   ```yaml
+   rules:
+     alignment:
+       - <a check specific to this project>
+   ```
+
+   Add a rule only when the user gives you one. Do not add the placeholder.
+
+6. Verify the result:
+
+   ```sh
+   openspec schema which code-aligned
+   openspec schema validate code-aligned
+   ```
+
+   Confirm that the `openspec-*` skills are in `.agents/skills/`, that `.claude/skills/` links to them, and that there are no OpenSpec commands under `.claude/commands/`. Both skills folders and `openspec/` belong in version control.
+
+If a step fails, stop and tell the user before continuing to the KB setup.
 
 ## Files To Create
 
@@ -56,7 +108,7 @@ When you begin project work in this repository:
 1. Read this file first.
 2. Read `.claude/kb/README.md` before making project changes.
 3. Read only the KB files relevant to the current task. Prefer the index, then the smallest useful file.
-4. Update agent-maintained KB files when you learn durable project facts, decisions, recurring commands, pitfalls, or open questions.
+4. Update agent-maintained KB files when you learn durable project facts, recurring commands, or decisions not captured in OpenSpec. Pitfalls and open questions need maintainer approval first; see Maintenance Rules.
 5. Never mutate human-authored KB files unless the user explicitly asks you to edit them.
 
 If the user is only asking a general question that does not require project context, do not read or edit the KB.
@@ -68,12 +120,12 @@ Human-authored files live under `.claude/kb/author/`.
 - These files are source material from project maintainers.
 - Agents may read and summarize them.
 - Agents must not edit, rewrite, reorganize, or delete them unless explicitly instructed by the user.
-- If an agent notices a likely correction or improvement, record a suggestion in `.claude/kb/agent/open-questions.md` or mention it to the user.
+- If an agent notices a likely correction or improvement, mention it to the user and ask whether to record it in `.claude/kb/agent/open-questions.md`.
 
 Agent-maintained files live under `.claude/kb/agent/`.
 
 - These files are working memory maintained by agents.
-- Agents may create and update them when doing project work.
+- Agents may create and update them when doing project work, except that new entries in `pitfalls.md` and `open-questions.md` need maintainer approval first.
 - Keep entries concise, factual, and easy to prune.
 - Prefer dated bullets for facts that may age.
 - Remove or revise stale notes when new evidence disproves them.
@@ -109,9 +161,9 @@ Good KB updates include:
 - Stable repository structure or ownership boundaries.
 - User preferences that apply to this project.
 - User corrections that reveal durable project rules, team workflow, review standards, or recurring agent failure modes.
-- Architectural decisions and rationale.
-- Repeated failure modes or environment quirks.
-- Open questions that block confident future work.
+- Architectural decisions and rationale not captured in OpenSpec.
+- Repeated failure modes or environment quirks, once the maintainer approves the entry.
+- Open questions that block confident future work, once the maintainer approves the entry.
 
 Avoid KB updates for:
 
@@ -119,12 +171,17 @@ Avoid KB updates for:
 - Speculation without evidence.
 - Large pasted logs.
 - Duplicates of information already indexed clearly.
+- Decisions captured anywhere under `openspec/`, including active changes, specs, and archived changes.
 - Details that belong in source code, tests, or public documentation instead.
 - Personal interaction preferences unless the user explicitly says they are project or team policy.
 
+Before adding an item to `pitfalls.md` or `open-questions.md`, describe the issue to the maintainer and ask whether it can be added. Add it only after they agree. If they answer the question or resolve the issue instead, do not add it.
+
+Before adding an item to `decisions-log.md`, check whether the decision is captured under `openspec/`. If it is, do not log it. The decisions log is only for decisions that OpenSpec does not capture.
+
 When preserving a correction, translate it into an action-oriented project rule with rationale or evidence. Prefer "Do not use X for Y because Z" over "The user dislikes X."
 
-If an agent-maintained note appears to describe team policy, record it as a proposal in `.claude/kb/agent/open-questions.md`. Do not move it into `.claude/kb/author/` unless a human maintainer explicitly writes or approves it.
+If an agent-maintained note appears to describe team policy, ask the maintainer whether to record it as a proposal in `.claude/kb/agent/open-questions.md`. Do not move it into `.claude/kb/author/` unless a human maintainer explicitly writes or approves it.
 
 When information changes, update the existing note instead of adding a contradictory new note. If uncertainty matters, preserve it explicitly.
 
@@ -156,10 +213,10 @@ Update this section as new human-authored reference files appear.
 
 - `agent/project-map.md`: Repository structure, main behavior locations, and concise architecture notes.
 - `agent/working-notes.md`: Current task notes and recent discoveries worth carrying forward.
-- `agent/decisions-log.md`: Implementation decisions made by agents, with rationale.
+- `agent/decisions-log.md`: Implementation decisions not captured in OpenSpec, with rationale.
 - `agent/commands.md`: Verified build, test, lint, run, deploy, and diagnostic commands.
-- `agent/pitfalls.md`: Known traps, broken assumptions, and recurring failure modes.
-- `agent/open-questions.md`: Questions for humans or unresolved project ambiguities.
+- `agent/pitfalls.md`: Maintainer-approved list of known traps, broken assumptions, and recurring failure modes.
+- `agent/open-questions.md`: Maintainer-approved list of questions for humans and unresolved project ambiguities.
 
 ## Reading Rule
 
@@ -185,7 +242,7 @@ Create `.claude/kb/agent/README.md` with this content:
 ```markdown
 # Agent-maintained Context
 
-Files in this folder are maintained by agents. Keep them concise, factual, and useful for future work. Update them when durable project knowledge changes.
+Files in this folder are maintained by agents. Keep them concise, factual, and useful for future work. Update them when durable project knowledge changes. Ask the maintainer before adding to `pitfalls.md` or `open-questions.md`.
 ```
 
 ## `.claude/kb/agent/project-map.md`
@@ -215,7 +272,7 @@ Create `.claude/kb/agent/decisions-log.md` with this content:
 ```markdown
 # Agent Decisions Log
 
-Record implementation decisions made by agents.
+Record implementation decisions made by agents that are not captured in OpenSpec. Before adding one, check `openspec/`; if the decision is there, do not repeat it here.
 
 Format:
 
@@ -244,6 +301,8 @@ Create `.claude/kb/agent/pitfalls.md` with this content:
 # Pitfalls
 
 Record recurring mistakes, broken assumptions, environment quirks, and sharp edges.
+
+Describe the issue to the maintainer and get their approval before adding it here.
 ```
 
 ## `.claude/kb/agent/open-questions.md`
@@ -254,16 +313,19 @@ Create `.claude/kb/agent/open-questions.md` with this content:
 # Open Questions
 
 Record questions that need human input or more evidence.
+
+Ask the maintainer the question first, and add it here only if they agree it should be recorded.
 ```
 
 ## Final Check
 
 After creating the files:
 
-1. Confirm the KB layout exists.
-2. Confirm `.claude/CLAUDE.md` points future agents to `.claude/kb/README.md`.
-3. Confirm no human-authored files were overwritten.
-4. Summarize what was created and mention any files skipped because they already existed.
+1. Confirm OpenSpec is installed with skills and `openspec/config.yaml` sets `schema: code-aligned`.
+2. Confirm the KB layout exists.
+3. Confirm `.claude/CLAUDE.md` points future agents to `.claude/kb/README.md`.
+4. Confirm no human-authored files were overwritten.
+5. Summarize what was created and mention any files skipped because they already existed.
 
 If this appears to be an existing or mature repository, explain that the KB has been initialized but is not yet populated with project-specific context. Ask whether the user wants to run the existing-project intake runbook next.
 
